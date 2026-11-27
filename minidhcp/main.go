@@ -78,9 +78,9 @@ type route struct {
 	gw  netip.Addr
 }
 
-var nlSeq uint32
+var nlSeq atomic.Uint32
 
-func nlNextSeq() uint32 { return atomic.AddUint32(&nlSeq, 1) }
+func nlNextSeq() uint32 { return nlSeq.Add(1) }
 
 func main() {
 	flag.Usage = func() {
@@ -95,8 +95,7 @@ func main() {
 	}
 	ifName := flag.Arg(0)
 
-	atomic.StoreUint32(&nlSeq,
-		randUint32()^uint32(os.Getpid())^uint32(time.Now().UnixNano()))
+	nlSeq.Store(randUint32() ^ uint32(os.Getpid()) ^ uint32(time.Now().UnixNano()))
 
 	if os.Geteuid() != 0 {
 		fmt.Fprintln(os.Stderr, "Error: must run as root or with CAP_NET_RAW+CAP_NET_ADMIN")

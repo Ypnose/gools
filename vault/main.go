@@ -814,7 +814,7 @@ func handleDecrypt(w http.ResponseWriter, r *http.Request) {
 	if origin := r.Header.Get("Origin"); origin != "" {
 		originHost := strings.TrimPrefix(strings.TrimPrefix(origin, "https://"), "http://")
 		originHost = strings.Split(originHost, ":")[0]
-		requestHost := strings.Split(r.Host, ":")[0]
+		requestHost, _, _ := strings.Cut(r.Host, ":")
 		if originHost != requestHost {
 			http.Error(w, "Invalid origin", http.StatusForbidden)
 			return
@@ -911,7 +911,7 @@ func handleGenerate(w http.ResponseWriter, r *http.Request) {
 	if origin := r.Header.Get("Origin"); origin != "" {
 		originHost := strings.TrimPrefix(strings.TrimPrefix(origin, "https://"), "http://")
 		originHost = strings.Split(originHost, ":")[0]
-		requestHost := strings.Split(r.Host, ":")[0]
+		requestHost, _, _ := strings.Cut(r.Host, ":")
 		if originHost != requestHost {
 			http.Error(w, "Invalid origin", http.StatusForbidden)
 			return

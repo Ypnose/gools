@@ -419,7 +419,7 @@ func (rl *rateLimiter) cleanup() {
 
 func getRemoteIP(r *http.Request) string {
 	// Only trust X-Forwarded-For if request comes from localhost
-	remoteAddr := strings.Split(r.RemoteAddr, ":")[0]
+	remoteAddr, _, _ := strings.Cut(r.RemoteAddr, ":")
 	if remoteAddr == "127.0.0.1" || remoteAddr == "::1" {
 		if forwarded := r.Header.Get("X-Forwarded-For"); forwarded != "" {
 			return strings.TrimSpace(strings.Split(forwarded, ",")[0])
@@ -518,7 +518,7 @@ func handleSave(w http.ResponseWriter, r *http.Request) {
 		// Parse origin to compare hostnames (handles port differences)
 		originHost := strings.TrimPrefix(strings.TrimPrefix(origin, "https://"), "http://")
 		originHost = strings.Split(originHost, ":")[0] // Remove port if present
-		requestHost := strings.Split(r.Host, ":")[0]   // Remove port if present
+		requestHost, _, _ := strings.Cut(r.Host, ":")  // Remove port if present
 
 		if originHost != requestHost {
 			http.Error(w, "Invalid origin", http.StatusForbidden)
@@ -609,7 +609,7 @@ func handleDecrypt(w http.ResponseWriter, r *http.Request) {
 		// Parse origin to compare hostnames (handles port differences)
 		originHost := strings.TrimPrefix(strings.TrimPrefix(origin, "https://"), "http://")
 		originHost = strings.Split(originHost, ":")[0]
-		requestHost := strings.Split(r.Host, ":")[0]
+		requestHost, _, _ := strings.Cut(r.Host, ":")
 
 		if originHost != requestHost {
 			http.Error(w, "Invalid origin", http.StatusForbidden)

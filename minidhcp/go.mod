@@ -1,5 +1,5 @@
 module github.com/Ypnose/gools/minidhcp
 
-go 1.26.5
+go 1.27.3
 
-require golang.org/x/sys v0.47.0
+require golang.org/x/sys v0.50.0
